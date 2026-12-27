@@ -2,7 +2,6 @@ package com.example.lostfound
 
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -22,7 +21,6 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.printToLog
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -399,7 +397,9 @@ class LostFoundFlowTest {
     private fun tapDialNumber(number: Int) {
         val matcher = descriptionStartsWith("$number ") and hasClickAction()
         waitOrDump(matcher)
-        compose.onNode(matcher).performSemanticsAction(SemanticsActions.OnClick)
+        // A real touch on the number, which the dial turns into an angle. The number's semantic click action
+        // picked the wrong number on the CI emulator (7 gave 5, 9 gave 6), so it is not used.
+        compose.onNode(matcher).performClick()
         compose.waitForIdle()
     }
 
