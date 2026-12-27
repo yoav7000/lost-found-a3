@@ -77,8 +77,8 @@ update and delete; every field editable, the id too. Material 3 light and dark t
   id, date and time → dialog → details and list updated; delete with confirmation; the returned checkbox;
   back navigation. `MainActivityTest.kt` checks that the app starts on the list.
 - GitHub Actions: `.github/workflows/android.yml` runs `assembleDebug` and `testDebugUnitTest` on every push
-  and publishes the Paparazzi screenshots on the `screenshots` branch; `.github/workflows/emulator.yml` runs
-  the UI tests on an API 34 emulator.
+  and publishes the Paparazzi screenshots on the `screenshots` branch. The UI tests run on your own emulator or
+  phone (see below); they passed 9 of 9 on an API 34 emulator in CI before that emulator job was removed.
 
 ### Run the UI tests yourself
 The UI tests need a running emulator or a phone with USB debugging on (Android 8.0, API 26, or newer), in

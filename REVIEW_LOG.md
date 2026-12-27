@@ -5,7 +5,7 @@ prevents it next time. Format from the course: Generated / Why wrong / Found by 
 
 Only real mistakes are listed. The agent had no emulator or phone of its own, so it checked its work
 through GitHub Actions: the build and unit tests (`android.yml`), the Paparazzi screenshots that CI
-publishes on the `screenshots` branch, and the UI tests on a CI emulator (`emulator.yml`).
+publishes on the `screenshots` branch, and the UI tests on a CI emulator (`emulator.yml`, since removed so the students run the UI tests on their own computer).
 
 ## 1 · The time picker's AM/PM selector in Material's default pink
 - **Generated:** the A2 colour schemes (`ui/theme/Theme.kt`) were kept as they were. They set primary,
