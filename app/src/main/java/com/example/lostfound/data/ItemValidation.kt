@@ -6,8 +6,10 @@ enum class FieldError { Required, IdTaken }
 data class ItemErrors(
     val title: FieldError? = null,
     val id: FieldError? = null,
+    val date: FieldError? = null,
+    val time: FieldError? = null,
 ) {
-    val isValid: Boolean get() = title == null && id == null
+    val isValid: Boolean get() = title == null && id == null && date == null && time == null
 }
 
 /**
@@ -24,5 +26,7 @@ fun validate(fields: ItemFields, items: List<LostItem>, editingKey: Long? = null
     return ItemErrors(
         title = if (fields.title.isBlank()) FieldError.Required else null,
         id = idError,
+        date = if (fields.date == null) FieldError.Required else null,
+        time = if (fields.time == null) FieldError.Required else null,
     )
 }

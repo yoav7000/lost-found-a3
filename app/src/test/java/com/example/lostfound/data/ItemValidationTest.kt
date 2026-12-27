@@ -4,19 +4,23 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
+import java.time.LocalTime
 
 class ItemValidationTest {
 
     private val items = SampleItems.items
+    private val day = LocalDate.of(2026, 12, 20)
+    private val time = LocalTime.of(10, 30)
 
     @Test
     fun aTitleAndANewIdAreValid() {
-        assertTrue(validate(ItemFields(title = "Keys", id = "LF-2000"), items).isValid)
+        assertTrue(validate(ItemFields(title = "Keys", id = "LF-2000", date = day, time = time), items).isValid)
     }
 
     @Test
     fun phoneAndLocationAreOptional() {
-        assertEquals(ItemErrors(), validate(ItemFields(title = "Keys", id = "LF-2000", phone = "", location = ""), items))
+        assertEquals(ItemErrors(), validate(ItemFields(title = "Keys", id = "LF-2000", phone = "", location = "", date = day, time = time), items))
     }
 
     @Test
@@ -50,7 +54,24 @@ class ItemValidationTest {
     }
 
     @Test
-    fun bothErrorsAreReportedAtOnce() {
-        assertEquals(ItemErrors(FieldError.Required, FieldError.Required), validate(ItemFields(), items))
+    fun aMissingDateIsRequired() {
+        val errors = validate(ItemFields(title = "Keys", id = "LF-2000", time = time), items)
+        assertEquals(ItemErrors(date = FieldError.Required), errors)
+        assertFalse(errors.isValid)
+    }
+
+    @Test
+    fun aMissingTimeIsRequired() {
+        val errors = validate(ItemFields(title = "Keys", id = "LF-2000", date = day), items)
+        assertEquals(ItemErrors(time = FieldError.Required), errors)
+        assertFalse(errors.isValid)
+    }
+
+    @Test
+    fun everyErrorIsReportedAtOnce() {
+        assertEquals(
+            ItemErrors(FieldError.Required, FieldError.Required, FieldError.Required, FieldError.Required),
+            validate(ItemFields(), items),
+        )
     }
 }

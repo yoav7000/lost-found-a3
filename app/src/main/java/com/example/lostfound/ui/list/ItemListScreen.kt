@@ -18,15 +18,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -37,23 +39,36 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.lostfound.R
 import com.example.lostfound.data.LostItem
 import com.example.lostfound.data.SampleItems
+import com.example.lostfound.ui.common.DateTimeText
 import com.example.lostfound.ui.common.ItemPicture
 import com.example.lostfound.ui.common.TestTags
 import com.example.lostfound.ui.theme.LostFoundTheme
 
+/** Stateful entry of the list screen: collects the ViewModel's state and hands it to [ItemListScreen]. */
+@Composable
+fun ItemListRoute(
+    viewModel: ItemListViewModel,
+    onItemClick: (key: Long) -> Unit,
+    onAddClick: () -> Unit,
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    ItemListScreen(state = state, onEvent = viewModel::onEvent, onItemClick = onItemClick, onAddClick = onAddClick)
+}
+
 /**
- * Screen 1, the items list. Stateless: [items] comes from the repository and every tap goes out through
- * a lambda with the item's key.
+ * The items list. Stateless: shows [state]; the checkbox goes to the ViewModel through [onEvent]; a row and
+ * the "+" in the top app bar ask to navigate.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ItemListContent(
-    items: List<LostItem>,
+fun ItemListScreen(
+    state: ItemListUiState,
+    onEvent: (ItemListEvent) -> Unit,
     onItemClick: (key: Long) -> Unit,
-    onReturnedChange: (key: Long, isReturned: Boolean) -> Unit,
     onAddClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -62,44 +77,53 @@ fun ItemListContent(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.list_title)) },
+                actions = {
+                    IconButton(onClick = onAddClick) {
+                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_item))
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
             )
         },
-        floatingActionButton = {
-            FloatingActionButton(onClick = onAddClick) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_item))
-            }
-        },
     ) { padding ->
-        if (items.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(24.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(R.string.list_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        } else {
-            LazyColumn(
+        when (state) {
+            ItemListUiState.Loading -> Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-                // The bottom space keeps the last row clear of the + button.
-                contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 88.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentAlignment = Alignment.Center,
             ) {
-                items(items, key = { it.key }) { item ->
-                    ItemRow(
-                        item = item,
-                        onClick = { onItemClick(item.key) },
-                        onReturnedChange = { onReturnedChange(item.key, it) },
+                CircularProgressIndicator()
+            }
+            is ItemListUiState.Content -> if (state.items.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.list_empty),
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Center,
                     )
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(state.items, key = { it.key }) { item ->
+                        ItemRow(
+                            item = item,
+                            onClick = { onItemClick(item.key) },
+                            onReturnedChange = { onEvent(ItemListEvent.ReturnedChanged(item.key, it)) },
+                        )
+                    }
                 }
             }
         }
@@ -142,6 +166,17 @@ private fun ItemRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                Text(
+                    text = stringResource(
+                        R.string.item_when_label,
+                        DateTimeText.date(item.date),
+                        DateTimeText.time(item.time),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 val description = stringResource(R.string.mark_returned, item.title)
@@ -165,6 +200,11 @@ private fun ItemRow(
 @Composable
 private fun ItemListPreview() {
     LostFoundTheme {
-        ItemListContent(items = SampleItems.items, onItemClick = {}, onReturnedChange = { _, _ -> }, onAddClick = {})
+        ItemListScreen(
+            state = ItemListUiState.Content(SampleItems.items),
+            onEvent = {},
+            onItemClick = {},
+            onAddClick = {},
+        )
     }
 }

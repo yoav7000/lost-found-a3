@@ -19,10 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.example.lostfound.R
 
-/** The Intent extra that every screen uses to say which item it shows: the item's key, a Long. */
-const val EXTRA_ITEM_KEY = "com.example.lostfound.ITEM_KEY"
-
-/** The one static picture that every item shows (no camera or gallery in A2). */
+/** The one static picture that every item shows (no camera or gallery before A4). */
 @Composable
 fun ItemPicture(modifier: Modifier = Modifier, contentDescription: String? = null) {
     Image(
