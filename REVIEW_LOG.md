@@ -58,7 +58,7 @@ publishes on the `screenshots` branch, and the UI tests on a CI emulator (`emula
 - **Rule:** check a translation on a device or emulator, not only by reading the strings file.
 
 ## For the students
-The brief asks for **at least 3** things the agent got wrong; the three above are all the agent found in its
+The brief asks for **at least 3** things the agent got wrong; the first three above are all the agent found in its
 own build. Add your own findings below from reviewing the code and running the app on the emulator or a phone
 (for example: rotation with a picker or the saved dialog open, process death with "Don't keep activities",
 back from the saved dialog, Hebrew and RTL in the pickers, dark mode, TalkBack on the form fields).
