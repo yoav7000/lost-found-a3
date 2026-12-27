@@ -1,0 +1,59 @@
+# REVIEW_LOG
+
+What the agent (Claude Code) got wrong while building A3, how it was noticed and fixed, and the rule that
+prevents it next time. Format from the course: Generated / Why wrong / Found by / Fix / Rule.
+
+Only real mistakes are listed. The agent had no emulator or phone of its own, so it checked its work
+through GitHub Actions: the build and unit tests (`android.yml`), the Paparazzi screenshots that CI
+publishes on the `screenshots` branch, and the UI tests on a CI emulator (`emulator.yml`).
+
+## 1 · The time picker's AM/PM selector in Material's default pink
+- **Generated:** the A2 colour schemes (`ui/theme/Theme.kt`) were kept as they were. They set primary,
+  secondary and the surface roles, but not the four `tertiary` roles.
+- **Why wrong:** A3 adds the Material 3 `TimePicker`, whose AM/PM selector uses `tertiaryContainer`. Left
+  unset, it falls back to the Material baseline, so the selected "AM" was pink in light mode and maroon in
+  dark mode, off the app's teal theme. (The same kind of mistake as entry 1 of the A2 log: a component that
+  uses a colour role the custom scheme does not set.)
+- **Found by:** looking at `08_time_picker_light.png` and `08_time_picker_dark.png` from the first CI
+  screenshots run (commit `86c629f`).
+- **Fix:** commit `a51961d` adds a muted blue `tertiary`, `onTertiary`, `tertiaryContainer` and
+  `onTertiaryContainer` to both schemes; the next screenshots show a blue AM/PM selector.
+- **Rule:** when a new Material component comes in, check which colour roles it uses, and look at its
+  screenshot in light and dark.
+
+## 2 · UI tests that need the window to have focus
+- **Generated:** UI tests (`LostFoundFlowTest`) that used `Espresso.pressBack()` and
+  `Espresso.closeSoftKeyboard()`, as the A2 tests did.
+- **Why wrong:** both Espresso calls wait until the app's window has focus. On the first emulator run a
+  "Pixel Launcher isn't responding" system dialog took focus from the app, so the six tests that called
+  them timed out with `RootViewWithoutFocusException`; the three that did not call them passed. The app was
+  not at fault, but the tests depended on something outside the app.
+- **Found by:** the failing `Emulator UI tests` run on commit `86c629f`. The workflow's screen dump showed the
+  dialog's text ("Pixel Launcher isn't responding", "Close app", "Wait") on top of the app.
+- **Fix:** commit `1913165`: system back now goes through the Activity's `OnBackPressedDispatcher` (where the
+  NavHost listens), the keyboard is left alone (Compose test clicks do not need it closed), and the workflow
+  turns off error dialogs (`settings put global hide_error_dialogs 1`) and closes system dialogs before the
+  tests.
+- **Rule:** UI tests act on the app's own Compose tree; avoid calls that depend on window focus, and make CI
+  emulators close system dialogs first.
+
+## 3 · Tapping the clock dial through its semantic click action picked the wrong hour
+- **Generated:** a test helper that picked an hour and a minute on the `TimePicker` dial by finding the number
+  ("7 o'clock") and calling `performSemanticsAction(SemanticsActions.OnClick)` on it.
+- **Why wrong:** on the CI emulator that action selected a different number: asking for 7 gave 5, asking for 9
+  gave 6, so the saved times were wrong and the two tests that pick a time failed. The agent did not find
+  out why the action lands on another number; a real touch avoids it.
+- **Found by:** the `Emulator UI tests` run on commit `1913165` (`expected:<7> but was:<5>` and
+  `expected:<9> but was:<6>`).
+- **Fix:** commit `d343b09` taps the number with `performClick()`, a touch at the number's position that the
+  dial turns into an angle, as with a finger. The next run passed all 9 UI tests.
+- **Rule:** in UI tests, drive pickers and dials with touches, the way a user does, and assert the value that
+  was saved, not only that the dialog closed.
+
+## For the students
+The brief asks for **at least 3** things the agent got wrong; the three above are all the agent found in its
+own build. Add your own findings below from reviewing the code and running the app on the emulator or a phone
+(for example: rotation with a picker or the saved dialog open, process death with "Don't keep activities",
+back from the saved dialog, Hebrew and RTL in the pickers, dark mode, TalkBack on the form fields).
+
+<!-- Add your findings here, in the same format. -->

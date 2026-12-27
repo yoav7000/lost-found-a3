@@ -101,7 +101,7 @@ class ScreenshotTest {
     @OptIn(ExperimentalMaterial3Api::class)
     @Test
     fun datePicker() = lightAndDark("07_date_picker") {
-        // The picker that DatePickerDialog shows, drawn on its own (Paparazzi draws no dialog windows).
+        // The picker that DatePickerDialog shows, drawn on its own with a fixed selected day.
         val millis = LocalDate.of(2026, 12, 22).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
         Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             DatePicker(state = rememberDatePickerState(initialSelectedDateMillis = millis))

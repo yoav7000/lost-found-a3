@@ -70,6 +70,7 @@ Each screen is split into a stateful `XxxRoute(viewModel, navigation lambdas)` a
 ### Item details: `ItemDetailsViewModel`
 - Reads `ItemDetails` from `SavedStateHandle` with `toRoute()`, then follows that item in the repository.
 - State: `sealed interface ItemDetailsUiState { Loading; NotFound; Content(item) }`.
+- Events: `ToggleReturned` (tapping the returned/not returned status chip).
 - Navigation: "Edit" → `EditItem(key)`; back.
 
 ### New item: `NewItemViewModel`
