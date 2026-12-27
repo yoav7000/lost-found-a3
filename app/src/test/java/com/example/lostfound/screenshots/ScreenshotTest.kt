@@ -18,6 +18,8 @@ import com.example.lostfound.data.ItemErrors
 import com.example.lostfound.data.ItemFields
 import com.example.lostfound.data.SampleItems
 import com.example.lostfound.data.toFields
+import com.example.lostfound.ui.common.ItemDatePickerDialog
+import com.example.lostfound.ui.common.ItemTimePickerDialog
 import com.example.lostfound.ui.details.ItemDetailsScreen
 import com.example.lostfound.ui.details.ItemDetailsUiState
 import com.example.lostfound.ui.edit.EditItemScreen
@@ -116,6 +118,22 @@ class ScreenshotTest {
                 state = rememberTimePickerState(initialHour = 8, initialMinute = 30, is24Hour = false),
                 modifier = Modifier.padding(24.dp),
             )
+        }
+    }
+
+    @Test
+    fun datePickerDialogLandscape() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.NEXUS_5_LAND)
+        lightAndDark("15_date_picker_dialog_landscape") {
+            ItemDatePickerDialog(initial = newFields.date, onConfirm = {}, onDismiss = {})
+        }
+    }
+
+    @Test
+    fun timePickerDialogLandscape() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.NEXUS_5_LAND)
+        lightAndDark("16_time_picker_dialog_landscape") {
+            ItemTimePickerDialog(initial = newFields.time, onConfirm = {}, onDismiss = {})
         }
     }
 
