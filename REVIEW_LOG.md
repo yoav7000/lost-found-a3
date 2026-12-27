@@ -50,6 +50,13 @@ publishes on the `screenshots` branch, and the UI tests on a CI emulator (`emula
 - **Rule:** in UI tests, drive pickers and dials with touches, the way a user does, and assert the value that
   was saved, not only that the dialog closed.
 
+## 4 · The Hebrew text never showed
+- **Generated:** the Hebrew strings in `res/values-he/`.
+- **Why wrong:** Android looks Hebrew up under its old code, `iw`. The layout turned right to left, but every text stayed in English.
+- **Found by:** a later AI review that ran the app: proven on the emulator with the A1 app, which had the same folder.
+- **Fix:** the folder is now `res/values-iw/`; `HebrewStringsTest` asks for a Hebrew string the way a Hebrew phone does.
+- **Rule:** check a translation on a device or emulator, not only by reading the strings file.
+
 ## For the students
 The brief asks for **at least 3** things the agent got wrong; the three above are all the agent found in its
 own build. Add your own findings below from reviewing the code and running the app on the emulator or a phone
