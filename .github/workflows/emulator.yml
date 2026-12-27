@@ -57,6 +57,7 @@ jobs:
           }
           back() { adb shell input keyevent KEYCODE_BACK; sleep 2; }
 
+          adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null
           adb shell am start -W -n com.example.lostfound/.MainActivity
           shot 01_list
           tap text "Black umbrella" && shot 02_details
@@ -85,7 +86,11 @@ jobs:
           emulator-boot-timeout: 900
           # A test failure must not skip the screenshots; the last line fails the step if the tests failed.
           # connectedDebugAndroidTest uninstalls the app when it ends, so it is installed again for the shots.
+          # A system "isn't responding" dialog (seen once from the launcher) takes window focus from the app,
+          # so error dialogs are turned off and any open system dialog is closed before the tests.
           script: |
+            adb shell settings put global hide_error_dialogs 1
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
             ./gradlew connectedDebugAndroidTest --stacktrace || touch /tmp/tests-failed
             ./gradlew installDebug
             bash /tmp/screens.sh || true

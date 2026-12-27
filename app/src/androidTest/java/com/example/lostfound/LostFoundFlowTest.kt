@@ -29,7 +29,6 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.lostfound.data.InMemoryItemRepository
@@ -117,7 +116,7 @@ class LostFoundFlowTest {
         // The status chip on details flips it back, and the list agrees.
         compose.onNode(hasTestTag(TestTags.DETAILS_STATUS)).performClick()
         compose.onNode(hasTestTag(TestTags.DETAILS_STATUS)).assertTextEquals(str(R.string.not_returned))
-        Espresso.pressBack()
+        pressBack()
         waitForScreenGone(R.string.details_title)
         checkbox(umbrella.title).assertIsOff()
     }
@@ -144,7 +143,7 @@ class LostFoundFlowTest {
             compose.onNode(hasText(DateTimeText.date(item.date))).performScrollTo().assertIsDisplayed()
             compose.onNode(hasText(DateTimeText.time(item.time))).performScrollTo().assertIsDisplayed()
 
-            Espresso.pressBack()
+            pressBack()
             waitForScreenGone(R.string.details_title)
         }
     }
@@ -161,7 +160,6 @@ class LostFoundFlowTest {
         field(TestTags.FIELD_ID).performTextReplacement("LF-2001")
         field(TestTags.FIELD_PHONE).performTextReplacement("050-999-8888")
         field(TestTags.FIELD_LOCATION).performTextReplacement("Lecture hall 3")
-        Espresso.closeSoftKeyboard()
 
         // Date: the first of this month, picked in the Material 3 DatePickerDialog.
         val day = LocalDate.now().withDayOfMonth(1)
@@ -220,8 +218,7 @@ class LostFoundFlowTest {
         assertEquals(3, repository.items.value.size)
 
         // Back leaves without saving.
-        Espresso.closeSoftKeyboard()
-        Espresso.pressBack()
+        pressBack()
         waitForScreenGone(R.string.new_item_title)
         assertEquals(3, repository.items.value.size)
     }
@@ -241,7 +238,6 @@ class LostFoundFlowTest {
         field(TestTags.FIELD_ID).performTextReplacement("LF-3003")
         field(TestTags.FIELD_PHONE).performTextReplacement("053-000-1111")
         field(TestTags.FIELD_LOCATION).performTextReplacement("Main entrance")
-        Espresso.closeSoftKeyboard()
         val newDay = LocalDate.of(2026, 12, 20) // the picker opens on the item's month, December 2026
         pickDate(newDay)
         pickTime(hour = 7, minute = 45)
@@ -322,7 +318,7 @@ class LostFoundFlowTest {
         // System back and the top bar's back arrow from New item.
         compose.onNode(hasContentDescription(str(R.string.add_item))).performClick()
         waitForScreen(R.string.new_item_title)
-        Espresso.pressBack()
+        pressBack()
         waitForScreenGone(R.string.new_item_title)
         compose.onNode(hasContentDescription(str(R.string.add_item))).performClick()
         waitForScreen(R.string.new_item_title)
@@ -335,7 +331,7 @@ class LostFoundFlowTest {
         waitForScreen(R.string.details_title)
         compose.onNode(hasContentDescription(str(R.string.edit))).performClick()
         waitForScreen(R.string.edit_item_title)
-        Espresso.pressBack()
+        pressBack()
         waitForScreenGone(R.string.edit_item_title)
         assertTrue(currentRouteIs<ItemDetails>())
         compose.onNode(hasTestTag(TestTags.DETAILS_TITLE)).assertTextEquals(umbrella.title)
@@ -349,6 +345,16 @@ class LostFoundFlowTest {
 
     private inline fun <reified T : Any> currentRouteIs(): Boolean = compose.runOnIdle {
         navController.currentBackStackEntry?.destination?.hasRoute<T>() == true
+    }
+
+    /**
+     * System back, through the Activity's OnBackPressedDispatcher (where the NavHost listens). Unlike
+     * Espresso.pressBack() this does not need the window to have focus, which a system dialog on the
+     * emulator can take away.
+     */
+    private fun pressBack() {
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
     }
 
     private fun row(item: LostItem): SemanticsNodeInteraction =

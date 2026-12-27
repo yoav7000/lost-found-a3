@@ -5,6 +5,7 @@ import com.example.lostfound.data.InMemoryItemRepository
 import com.example.lostfound.data.SampleItems
 import com.example.lostfound.data.toFields
 import com.example.lostfound.ui.MainDispatcherRule
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -14,6 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ItemDetailsViewModelTest {
 
     @get:Rule

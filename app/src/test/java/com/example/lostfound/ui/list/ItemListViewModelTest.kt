@@ -3,6 +3,7 @@ package com.example.lostfound.ui.list
 import com.example.lostfound.data.InMemoryItemRepository
 import com.example.lostfound.data.SampleItems
 import com.example.lostfound.ui.MainDispatcherRule
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -14,6 +15,7 @@ import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalTime
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ItemListViewModelTest {
 
     @get:Rule
