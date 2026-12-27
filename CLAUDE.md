@@ -62,5 +62,5 @@ Rules for the coding agent in this repo. Read SPEC.md first; it is the source of
 - Don't change SPEC.md acceptance criteria to make code pass.
 
 ## Before you say done
-`assembleDebug`, `testDebugUnitTest` and the emulator workflow pass on the same commit, and you list what
+`assembleDebug`, `testDebugUnitTest` and `connectedDebugAndroidTest` (on your own emulator or phone) pass on the same commit, and you list what
 still needs a check on a real device.
