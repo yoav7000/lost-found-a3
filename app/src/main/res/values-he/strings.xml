@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">אבידות ומציאות</string>
+
+    <string name="list_title">אבידות ומציאות</string>
+    <string name="list_empty">אין עדיין פריטים. הקישו על + כדי לדווח.</string>
+    <string name="add_item">דיווח על פריט</string>
+    <string name="item_id_label">מזהה: %1$s</string>
+    <string name="returned">הוחזר</string>
+    <string name="not_returned">עדיין לא הוחזר</string>
+    <string name="mark_returned">סימון %1$s כהוחזר</string>
+
+    <string name="new_item_title">פריט חדש</string>
+    <string name="edit_item_title">עריכת פריט</string>
+    <string name="details_title">פרטי הפריט</string>
+    <string name="back">חזרה</string>
+    <string name="edit">עריכה</string>
+    <string name="save">שמירה</string>
+    <string name="delete">מחיקת הפריט</string>
+
+    <string name="field_title">כותרת</string>
+    <string name="field_id">מזהה</string>
+    <string name="field_phone">טלפון ליצירת קשר</string>
+    <string name="field_location">מיקום (איפה אבד או נמצא)</string>
+    <string name="field_location_short">מיקום</string>
+    <string name="field_status">סטטוס</string>
+    <string name="error_required">שדה חובה</string>
+    <string name="error_id_taken">פריט אחר כבר משתמש במזהה הזה</string>
+    <string name="not_given">לא צוין</string>
+    <string name="item_picture">תמונת הפריט</string>
+</resources>
