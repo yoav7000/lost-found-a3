@@ -46,6 +46,7 @@ import com.example.lostfound.data.SampleItems
 import com.example.lostfound.ui.common.DateTimeText
 import com.example.lostfound.ui.common.ItemPicture
 import com.example.lostfound.ui.common.TestTags
+import com.example.lostfound.ui.common.timeText
 import com.example.lostfound.ui.theme.LostFoundTheme
 
 /** Stateful entry of the list screen: collects the ViewModel's state and hands it to [ItemListScreen]. */
@@ -170,7 +171,7 @@ private fun ItemRow(
                     text = stringResource(
                         R.string.item_when_label,
                         DateTimeText.date(item.date),
-                        DateTimeText.time(item.time),
+                        timeText(item.time),
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

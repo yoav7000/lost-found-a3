@@ -1,5 +1,6 @@
 package com.example.lostfound
 
+import android.text.format.DateFormat
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -73,6 +74,10 @@ class LostFoundFlowTest {
     private fun str(@StringRes id: Int, vararg args: Any): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *args)
 
+    /** The item's time as the app shows it, in the phone's 12 or 24 hour setting. */
+    private fun timeOf(item: LostItem): String =
+        DateTimeText.time(item.time, DateFormat.is24HourFormat(InstrumentationRegistry.getInstrumentation().targetContext))
+
     @Before
     fun setUp() {
         // Every test starts from the three sample items, whatever the test before it changed.
@@ -139,7 +144,7 @@ class LostFoundFlowTest {
             compose.onNode(hasText(item.phone)).assertIsDisplayed()
             compose.onNode(hasText(item.location)).assertIsDisplayed()
             compose.onNode(hasText(DateTimeText.date(item.date))).performScrollTo().assertIsDisplayed()
-            compose.onNode(hasText(DateTimeText.time(item.time))).performScrollTo().assertIsDisplayed()
+            compose.onNode(hasText(timeOf(item))).performScrollTo().assertIsDisplayed()
 
             pressBack()
             waitForScreenGone(R.string.details_title)
@@ -267,7 +272,7 @@ class LostFoundFlowTest {
         compose.onNode(hasText("Main entrance")).assertIsDisplayed()
         compose.onNode(hasTestTag(TestTags.DETAILS_STATUS)).assertTextEquals(str(R.string.returned))
         compose.onNode(hasText(DateTimeText.date(newDay))).performScrollTo().assertIsDisplayed()
-        compose.onNode(hasText(DateTimeText.time(updated.time))).performScrollTo().assertIsDisplayed()
+        compose.onNode(hasText(timeOf(updated))).performScrollTo().assertIsDisplayed()
 
         // The top bar's back arrow returns to the list, which shows the new values too.
         compose.onNode(hasContentDescription(str(R.string.back))).performClick()
