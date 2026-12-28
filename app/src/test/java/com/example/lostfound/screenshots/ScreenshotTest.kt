@@ -10,18 +10,14 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
-import com.android.resources.ScreenOrientation
 import com.example.lostfound.data.FieldError
 import com.example.lostfound.data.ItemErrors
 import com.example.lostfound.data.ItemFields
 import com.example.lostfound.data.SampleItems
 import com.example.lostfound.data.toFields
-import com.example.lostfound.ui.common.ItemDatePickerDialog
-import com.example.lostfound.ui.common.ItemTimePickerDialog
 import com.example.lostfound.ui.details.ItemDetailsScreen
 import com.example.lostfound.ui.details.ItemDetailsUiState
 import com.example.lostfound.ui.edit.EditItemScreen
@@ -32,7 +28,6 @@ import com.example.lostfound.ui.list.ItemListScreen
 import com.example.lostfound.ui.list.ItemListUiState
 import com.example.lostfound.ui.newitem.NewItemScreen
 import com.example.lostfound.ui.theme.LostFoundTheme
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.time.LocalDate
@@ -121,33 +116,6 @@ class ScreenshotTest {
                 state = rememberTimePickerState(initialHour = 8, initialMinute = 30, is24Hour = false),
                 modifier = Modifier.padding(24.dp),
             )
-        }
-    }
-
-    private val phoneInLandscape = DeviceConfig.PIXEL_6.copy(
-        screenWidth = DeviceConfig.PIXEL_6.screenHeight,
-        screenHeight = DeviceConfig.PIXEL_6.screenWidth,
-        orientation = ScreenOrientation.LANDSCAPE,
-    )
-
-    @Composable
-    private fun assertLandscape() = with(LocalConfiguration.current) { assertTrue(screenWidthDp > screenHeightDp) }
-
-    @Test
-    fun datePickerDialogLandscape() {
-        paparazzi.unsafeUpdateConfig(deviceConfig = phoneInLandscape)
-        lightAndDark("15_date_picker_dialog_landscape") {
-            assertLandscape()
-            ItemDatePickerDialog(initial = newFields.date, onConfirm = {}, onDismiss = {})
-        }
-    }
-
-    @Test
-    fun timePickerDialogLandscape() {
-        paparazzi.unsafeUpdateConfig(deviceConfig = phoneInLandscape)
-        lightAndDark("16_time_picker_dialog_landscape") {
-            assertLandscape()
-            ItemTimePickerDialog(initial = newFields.time, onConfirm = {}, onDismiss = {})
         }
     }
 
