@@ -376,9 +376,12 @@ class LostFoundFlowTest {
         compose.onNode(hasText(str(R.string.ok)) and hasClickAction()).performClick()
     }
 
+    // The pickers are opened by a tap on the field itself, as the brief asks. That also moves the focus there, so
+    // the keyboard of the text field before it does not come back and move the form under the next tap.
+
     /** Opens the date field's picker, taps [day] in the month it shows, and confirms with OK. */
     private fun pickDate(day: LocalDate) {
-        compose.onNode(hasTestTag(TestTags.PICK_DATE)).performScrollTo().performClick()
+        field(TestTags.FIELD_DATE).performClick()
         // Each day of the month grid reads as its full date, for example "Tuesday, December 1, 2026".
         val label = day.format(DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.US))
         val dayNode = (hasText(label, substring = true) or hasContentDescription(label, substring = true)) and hasClickAction()
@@ -390,7 +393,7 @@ class LostFoundFlowTest {
 
     /** Opens the time field's picker, taps [hour] then [minute] on the clock dial, and confirms with OK. */
     private fun pickTime(hour: Int, minute: Int) {
-        compose.onNode(hasTestTag(TestTags.PICK_TIME)).performScrollTo().performClick()
+        field(TestTags.FIELD_TIME).performClick()
         waitForScreen(R.string.select_time)
         // The dial's numbers read as "9 o'clock" (or "9 hours" on a 24-hour phone) and "30 minutes".
         tapDialNumber(hour)

@@ -72,6 +72,24 @@ publishes on the `screenshots` branch, and the UI tests on a CI emulator (`emula
 - **Fix:** `.consumeWindowInsets(padding)` after the Scaffold's padding, on New item and Edit item.
 - **Rule:** look at every form with the keyboard open.
 
+## 7 · The time picker was crushed in landscape
+- **Generated:** the Material `TimePicker` in an ordinary `AlertDialog`, checked only in portrait.
+- **Why wrong:** in landscape the picker puts the dial next to the time, which needs more width than an ordinary dialog
+  gets. The dial shrank to a thin strip with its numbers on top of the time. The date picker was too tall there and did
+  not scroll, so the last weeks could not be reached.
+- **Found by:** an AI review that rotated the emulator with each picker open.
+- **Fix:** the time dialog uses `usePlatformDefaultWidth = false`, and both pickers scroll. `MainActivityTest` rotates the
+  phone and checks both.
+- **Rule:** rotate the phone with every dialog open, not only with every screen open.
+
+## 8 · Times ignored the phone's 12 or 24 hour setting
+- **Generated:** `ofLocalizedTime(FormatStyle.SHORT)` for every time shown.
+- **Why wrong:** it follows the language only. The picker follows the phone's setting, so an English phone set to 24 hours
+  picks 13:40 and then shows 1:40 PM.
+- **Found by:** an AI code review, comparing the picker with `DateTimeText`.
+- **Fix:** `timeText()` reads the same setting as the picker; `DateTimeTextTest` checks both formats.
+- **Rule:** when two parts of a screen show the same value, check that they get its format from the same place.
+
 ## For the students
 The brief asks for **at least 3** things the agent got wrong; the first three above are all the agent found in its
 own build. Add your own findings below from reviewing the code and running the app on the emulator or a phone
