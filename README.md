@@ -17,7 +17,9 @@ and [REVIEW_LOG.md](REVIEW_LOG.md) for what was caught in review.
 ▶ **Screen recording:** [1–3 minute demo](ADD-LINK-HERE) <!-- Students: replace ADD-LINK-HERE with the link to your recording (not the video file). -->
 
 ## Requirements
-- Android Studio (current stable) with JDK 17 (the one bundled with Android Studio is fine).
+- Android Studio (current stable). Gradle 8.11.1 needs JDK 17 to 23. Newer Android Studio versions bundle JDK 25, and
+  the first sync then fails with "Incompatible Gradle JVM version". Choose a JDK 17 or 21 in **Settings › Build,
+  Execution, Deployment › Build Tools › Gradle › Gradle JDK** and sync again.
 - An emulator or phone on **Android 8.0 (API 26) or newer**.
 
 ## Run it
@@ -75,7 +77,8 @@ update and delete; every field editable, the id too. Material 3 light and dark t
   the list, "+" → New item, filling every field and picking a date and a time, the saved dialog, OK back to
   the list; a row → details (and the route carries only the key); "Edit" → change every field including the
   id, date and time → dialog → details and list updated; delete with confirmation; the returned checkbox;
-  back navigation. `MainActivityTest.kt` checks that the app starts on the list.
+  back navigation. `MainActivityTest.kt` checks that the app starts on
+  the list, and rotates the phone with the pickers and the saved dialog open.
 - GitHub Actions: `.github/workflows/android.yml` runs `assembleDebug` and `testDebugUnitTest` on every push
   and publishes the Paparazzi screenshots on the `screenshots` branch. The UI tests run on your own emulator or
   phone (see below); they passed 9 of 9 on an API 34 emulator in CI before that emulator job was removed.

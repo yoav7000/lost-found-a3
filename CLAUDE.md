@@ -38,7 +38,7 @@ Rules for the coding agent in this repo. Read SPEC.md first; it is the source of
 
 ## UI rules
 - Colours and type from `MaterialTheme` only; raw colours only in `ui/theme/Color.kt`.
-- Every string in `res/values/strings.xml` and `res/values-he/strings.xml`.
+- Every string in `res/values/strings.xml` and `res/values-iw/strings.xml`.
 - All form fields use `LabeledField` (OutlinedTextField + label + leading icon); date and time use
   `PickerField` (same field, read-only, trailing button). Touch targets at least 48 dp. `start`/`end` only.
 - `LazyColumn` items keyed by `item.key`.
@@ -62,5 +62,5 @@ Rules for the coding agent in this repo. Read SPEC.md first; it is the source of
 - Don't change SPEC.md acceptance criteria to make code pass.
 
 ## Before you say done
-`assembleDebug`, `testDebugUnitTest` and the emulator workflow pass on the same commit, and you list what
+`assembleDebug`, `testDebugUnitTest` and `connectedDebugAndroidTest` (on your own emulator or phone) pass on the same commit, and you list what
 still needs a check on a real device.

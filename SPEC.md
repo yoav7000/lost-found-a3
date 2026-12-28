@@ -74,7 +74,7 @@ Each screen is split into a stateful `XxxRoute(viewModel, navigation lambdas)` a
 - Navigation: "Edit" → `EditItem(key)`; back.
 
 ### New item: `NewItemViewModel`
-- State: `NewItemUiState(form: ItemFormState)`; `ItemFormState(fields, errors, step)` where
+- State: `ItemFormState(fields, errors, step)`, the form state it shares with Edit item, where
   `step` is `sealed interface FormStep { Editing; Saved; Done }`: Saved means the "saved" dialog is
   showing, Done means the user closed it and the screen should leave.
 - Events: `TitleChanged`, `IdChanged`, `PhoneChanged`, `LocationChanged`, `DateChanged`, `TimeChanged`,

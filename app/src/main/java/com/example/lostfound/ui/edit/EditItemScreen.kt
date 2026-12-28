@@ -2,6 +2,7 @@ package com.example.lostfound.ui.edit
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
@@ -71,7 +72,10 @@ fun EditItemScreen(
             is EditItemUiState.Editing -> ItemForm(
                 form = state.form,
                 onEvent = { onEvent(EditItemEvent.Form(it)) },
-                modifier = Modifier.padding(padding),
+                // Already padded for the navigation bar, so the form's imePadding does not add that space again.
+                modifier = Modifier
+                    .padding(padding)
+                    .consumeWindowInsets(padding),
                 showReturned = true,
                 onDeleteClick = { onEvent(EditItemEvent.DeleteClicked) },
             )

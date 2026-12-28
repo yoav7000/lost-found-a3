@@ -50,8 +50,48 @@ publishes on the `screenshots` branch, and the UI tests on a CI emulator (`emula
 - **Rule:** in UI tests, drive pickers and dials with touches, the way a user does, and assert the value that
   was saved, not only that the dialog closed.
 
+## 4 · The Hebrew text never showed
+- **Generated:** the Hebrew strings in `res/values-he/`.
+- **Why wrong:** Android looks Hebrew up under its old code, `iw`. The layout turned right to left, but every text stayed in English.
+- **Found by:** a later AI review that ran the app: proven on the emulator with the A1 app, which had the same folder.
+- **Fix:** the folder is now `res/values-iw/`; `HebrewStringsTest` asks for a Hebrew string the way a Hebrew phone does.
+- **Rule:** check a translation on a device or emulator, not only by reading the strings file.
+
+## 5 · The UI tests could not run on a new emulator
+- **Generated:** Espresso 3.6.1 in `gradle/libs.versions.toml`.
+- **Why wrong:** it calls an Android method that is gone in API 37, so tests fail before the app is even checked. They had passed on API 34.
+- **Found by:** an AI review that ran the A2 app's tests on an API 37 emulator (`NoSuchMethodException:
+  InputManager.getInstance`). A3 had the same version.
+- **Fix:** Espresso 3.7.0, with the matching test runner 1.7.0 and ext-junit 1.3.0.
+- **Rule:** run the UI tests on the emulator you will demo on, not only on an older one.
+
+## 6 · An empty strip above the keyboard
+- **Generated:** `.padding(padding)` from the Scaffold and then `.imePadding()` in `ItemForm`.
+- **Why wrong:** both include the navigation bar's height, so it was counted twice and left an empty strip above the keyboard.
+- **Found by:** the same AI review, on the A2 app with the keyboard open. A3's forms had the same code.
+- **Fix:** `.consumeWindowInsets(padding)` after the Scaffold's padding, on New item and Edit item.
+- **Rule:** look at every form with the keyboard open.
+
+## 7 · The time picker was crushed in landscape
+- **Generated:** the Material `TimePicker` in an ordinary `AlertDialog`, checked only in portrait.
+- **Why wrong:** in landscape the picker puts the dial next to the time, which needs more width than an ordinary dialog
+  gets. The dial shrank to a thin strip with its numbers on top of the time. The date picker was too tall there and did
+  not scroll, so the last weeks could not be reached.
+- **Found by:** an AI review that rotated the emulator with each picker open.
+- **Fix:** the time dialog uses `usePlatformDefaultWidth = false`, and both pickers scroll. `MainActivityTest` rotates the
+  phone and checks both.
+- **Rule:** rotate the phone with every dialog open, not only with every screen open.
+
+## 8 · Times ignored the phone's 12 or 24 hour setting
+- **Generated:** `ofLocalizedTime(FormatStyle.SHORT)` for every time shown.
+- **Why wrong:** it follows the language only. The picker follows the phone's setting, so an English phone set to 24 hours
+  picks 13:40 and then shows 1:40 PM.
+- **Found by:** an AI code review, comparing the picker with `DateTimeText`.
+- **Fix:** `timeText()` reads the same setting as the picker; `DateTimeTextTest` checks both formats.
+- **Rule:** when two parts of a screen show the same value, check that they get its format from the same place.
+
 ## For the students
-The brief asks for **at least 3** things the agent got wrong; the three above are all the agent found in its
+The brief asks for **at least 3** things the agent got wrong; the first three above are all the agent found in its
 own build. Add your own findings below from reviewing the code and running the app on the emulator or a phone
 (for example: rotation with a picker or the saved dialog open, process death with "Don't keep activities",
 back from the saved dialog, Hebrew and RTL in the pickers, dark mode, TalkBack on the form fields).

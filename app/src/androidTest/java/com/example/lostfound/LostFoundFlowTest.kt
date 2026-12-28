@@ -1,5 +1,6 @@
 package com.example.lostfound
 
+import android.text.format.DateFormat
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -73,6 +74,10 @@ class LostFoundFlowTest {
     private fun str(@StringRes id: Int, vararg args: Any): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *args)
 
+    /** The item's time as the app shows it, in the phone's 12 or 24 hour setting. */
+    private fun timeOf(item: LostItem): String =
+        DateTimeText.time(item.time, DateFormat.is24HourFormat(InstrumentationRegistry.getInstrumentation().targetContext))
+
     @Before
     fun setUp() {
         // Every test starts from the three sample items, whatever the test before it changed.
@@ -139,7 +144,7 @@ class LostFoundFlowTest {
             compose.onNode(hasText(item.phone)).assertIsDisplayed()
             compose.onNode(hasText(item.location)).assertIsDisplayed()
             compose.onNode(hasText(DateTimeText.date(item.date))).performScrollTo().assertIsDisplayed()
-            compose.onNode(hasText(DateTimeText.time(item.time))).performScrollTo().assertIsDisplayed()
+            compose.onNode(hasText(timeOf(item))).performScrollTo().assertIsDisplayed()
 
             pressBack()
             waitForScreenGone(R.string.details_title)
@@ -267,7 +272,7 @@ class LostFoundFlowTest {
         compose.onNode(hasText("Main entrance")).assertIsDisplayed()
         compose.onNode(hasTestTag(TestTags.DETAILS_STATUS)).assertTextEquals(str(R.string.returned))
         compose.onNode(hasText(DateTimeText.date(newDay))).performScrollTo().assertIsDisplayed()
-        compose.onNode(hasText(DateTimeText.time(updated.time))).performScrollTo().assertIsDisplayed()
+        compose.onNode(hasText(timeOf(updated))).performScrollTo().assertIsDisplayed()
 
         // The top bar's back arrow returns to the list, which shows the new values too.
         compose.onNode(hasContentDescription(str(R.string.back))).performClick()
@@ -371,9 +376,12 @@ class LostFoundFlowTest {
         compose.onNode(hasText(str(R.string.ok)) and hasClickAction()).performClick()
     }
 
+    // The pickers are opened by a tap on the field itself, as the brief asks. That also moves the focus there, so
+    // the keyboard of the text field before it does not come back and move the form under the next tap.
+
     /** Opens the date field's picker, taps [day] in the month it shows, and confirms with OK. */
     private fun pickDate(day: LocalDate) {
-        compose.onNode(hasTestTag(TestTags.PICK_DATE)).performScrollTo().performClick()
+        field(TestTags.FIELD_DATE).performClick()
         // Each day of the month grid reads as its full date, for example "Tuesday, December 1, 2026".
         val label = day.format(DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.US))
         val dayNode = (hasText(label, substring = true) or hasContentDescription(label, substring = true)) and hasClickAction()
@@ -385,7 +393,7 @@ class LostFoundFlowTest {
 
     /** Opens the time field's picker, taps [hour] then [minute] on the clock dial, and confirms with OK. */
     private fun pickTime(hour: Int, minute: Int) {
-        compose.onNode(hasTestTag(TestTags.PICK_TIME)).performScrollTo().performClick()
+        field(TestTags.FIELD_TIME).performClick()
         waitForScreen(R.string.select_time)
         // The dial's numbers read as "9 o'clock" (or "9 hours" on a 24-hour phone) and "30 minutes".
         tapDialNumber(hour)
