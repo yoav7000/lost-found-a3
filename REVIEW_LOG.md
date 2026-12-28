@@ -57,6 +57,21 @@ publishes on the `screenshots` branch, and the UI tests on a CI emulator (`emula
 - **Fix:** the folder is now `res/values-iw/`; `HebrewStringsTest` asks for a Hebrew string the way a Hebrew phone does.
 - **Rule:** check a translation on a device or emulator, not only by reading the strings file.
 
+## 5 · The UI tests could not run on a new emulator
+- **Generated:** Espresso 3.6.1 in `gradle/libs.versions.toml`.
+- **Why wrong:** it calls an Android method that is gone in API 37, so tests fail before the app is even checked. They had passed on API 34.
+- **Found by:** an AI review that ran the A2 app's tests on an API 37 emulator (`NoSuchMethodException:
+  InputManager.getInstance`). A3 had the same version.
+- **Fix:** Espresso 3.7.0, with the matching test runner 1.7.0 and ext-junit 1.3.0.
+- **Rule:** run the UI tests on the emulator you will demo on, not only on an older one.
+
+## 6 · An empty strip above the keyboard
+- **Generated:** `.padding(padding)` from the Scaffold and then `.imePadding()` in `ItemForm`.
+- **Why wrong:** both include the navigation bar's height, so it was counted twice and left an empty strip above the keyboard.
+- **Found by:** the same AI review, on the A2 app with the keyboard open. A3's forms had the same code.
+- **Fix:** `.consumeWindowInsets(padding)` after the Scaffold's padding, on New item and Edit item.
+- **Rule:** look at every form with the keyboard open.
+
 ## For the students
 The brief asks for **at least 3** things the agent got wrong; the first three above are all the agent found in its
 own build. Add your own findings below from reviewing the code and running the app on the emulator or a phone

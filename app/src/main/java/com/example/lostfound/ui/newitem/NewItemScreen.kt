@@ -1,6 +1,7 @@
 package com.example.lostfound.ui.newitem
 
 import android.content.res.Configuration
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -49,7 +50,14 @@ fun NewItemScreen(
         modifier = modifier,
         topBar = { BackTopAppBar(title = stringResource(R.string.new_item_title), onBack = onBack) },
     ) { padding ->
-        ItemForm(form = state, onEvent = onEvent, modifier = Modifier.padding(padding))
+        ItemForm(
+            form = state,
+            onEvent = onEvent,
+            // Already padded for the navigation bar, so the form's imePadding does not add that space again.
+            modifier = Modifier
+                .padding(padding)
+                .consumeWindowInsets(padding),
+        )
     }
     if (state.step == FormStep.Saved) {
         SavedDialog(
